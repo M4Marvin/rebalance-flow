@@ -94,7 +94,8 @@ export const App = Html.component({
       ),
       h.main.class("content").children(
         AppRoute.match(route, {
-          Estimate: (r) => EstimatePage(h, { key: AppRoute.printPath(r) }),
+          Estimate: (r) =>
+            EstimatePage(h, { key: AppRoute.printPath(r), props: { route: r } }),
           Candidates: (r) => CandidatesPage(h, { key: AppRoute.printPath(r) }),
           Events: (r) => EventsPage(h, { key: AppRoute.printPath(r) }),
           System: (r) => SystemPage(h, { key: AppRoute.printPath(r) }),

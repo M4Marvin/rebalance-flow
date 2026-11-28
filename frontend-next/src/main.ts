@@ -14,7 +14,7 @@ const Main = BrowserHost.mount(
   Layer.provide([
     BrowserRouter.layer({ routes: AppRoute }),
     Backend.layerFetch,
-    DevTools.layer()
+    DevTools.layer() as Layer.Layer<never>
   ])
 )
 

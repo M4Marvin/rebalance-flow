@@ -26,6 +26,22 @@ const decodeJson = (reason = "unexpected payload shape") =>
       catch: () => new BackendError({ reason })
     })
 
+const validationReason = (text: string): string | undefined => {
+  try {
+    const body = JSON.parse(text) as { detail?: Array<{ loc?: unknown[]; msg?: string }> }
+    if (Array.isArray(body.detail)) {
+      return body.detail
+        .map((d) =>
+          `${Array.isArray(d.loc) ? d.loc.filter((p) => p !== "body").join(".") : "input"}: ${d.msg ?? "invalid"}`
+        )
+        .join("; ")
+    }
+  } catch {
+    // not JSON — fall back to the status line
+  }
+  return undefined
+}
+
 const request = (method: string, path: string, body?: string) => {
   const init: RequestInit = { method }
   if (body !== undefined) {
@@ -36,14 +52,21 @@ const request = (method: string, path: string, body?: string) => {
     try: () => fetch(path, init),
     catch: () => new BackendError({ reason: "network unreachable" })
   }).pipe(
-    Effect.flatMap((res) =>
-      res.ok
-        ? Effect.tryPromise({
-            try: () => res.json() as Promise<unknown>,
-            catch: () => new BackendError({ reason: "invalid JSON" })
-          })
-        : Effect.fail(new BackendError({ reason: `HTTP ${res.status}` }))
-    )
+    Effect.flatMap((res) => {
+      if (res.ok) {
+        return Effect.tryPromise({
+          try: () => res.json() as Promise<unknown>,
+          catch: () => new BackendError({ reason: "invalid JSON" })
+        })
+      }
+      return Effect.flatMap(
+        Effect.orDie(Effect.tryPromise({ try: () => res.text(), catch: () => "" })),
+        (text) =>
+          Effect.fail(
+            new BackendError({ reason: validationReason(text) ?? `HTTP ${res.status}` })
+          )
+      )
+    })
   )
 }
 

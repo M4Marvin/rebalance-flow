@@ -153,9 +153,19 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
 - Node 22.20 installed at ~/.local/opt/node-v22.20.0-linux-x64 (not on PATH;
   export PATH=...:$PATH per shell).
 - Gate: tsc --noEmit exit 0; vite build exit 0; backend pytest 49 passed.
+- Phase 2 DONE + verified live: Estimate page — form state lives in the URL
+  (patchSearch per commit, drafts only for in-progress typing), EstimateQ
+  (debounce 300ms, args from route), metric row + sensitivity ladder + honest
+  assumptions line; 422 surfaces the exact pydantic message; shimmer only
+  while waiting; recompute verified (float 12→30 → 1.4→3.5 days); values match
+  docs/API.md exactly ($1,749,562,609; 6,998,250 shares). Console clean.
+- effect v4 API learnings (phase 2): NumberFormat needs .format() wrappers,
+  .key() takes strings, main.ts DevTools layer cast `as Layer.Layer<never>`,
+  Tailwind: after `--color-*: initial` reset, `bg-white/5` is unknown — use
+  explicit oklch values.
 
 ## Next step
-Phase 2: Estimate page (form + results + sensitivity ladder + URL state).
+Phase 3: Candidates + Events pages (tables, badges, SVG drift chart).
 
 ## Commits
 - 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests
