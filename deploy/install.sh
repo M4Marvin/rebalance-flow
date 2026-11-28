@@ -11,6 +11,14 @@ if [[ ! -f "$COMPOSE" ]]; then
   exit 1
 fi
 
+
+# Patch an already-inserted static port mapping to the env-driven form
+# (swapdock injects REBALANCE_PORT=<back port> at deploy; chats pattern).
+if grep -q '"127.0.0.1:8011:8200"' "$COMPOSE"; then
+  sed -i 's|"127.0.0.1:8011:8200"|"127.0.0.1:${REBALANCE_PORT:-9014}:8200"|' "$COMPOSE"
+  echo "patched ports line to \${REBALANCE_PORT:-9014}"
+fi
+
 if grep -q "^${MARKER}$" "$COMPOSE"; then
   echo "rebalance services already present in $COMPOSE - nothing to do"
   exit 0

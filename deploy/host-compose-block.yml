@@ -21,7 +21,7 @@
     depends_on:
       - rebalance-db
     ports:
-      - "127.0.0.1:8011:8200"
+      - "127.0.0.1:${REBALANCE_PORT:-9014}:8200"
     environment:
       REBALANCE_DSN: postgresql://rebalance:rebalance@rebalance-db:5432/rebalance
     logging: *default-logging
