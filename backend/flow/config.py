@@ -26,10 +26,18 @@ def load() -> Settings:
     return Settings(
         dsn=os.environ.get("REBALANCE_DSN", _DEFAULT_DSN),
         seed_path=pathlib.Path(os.environ.get("REBALANCE_SEED", str(_BACKEND / "data" / "seed_public.json"))),
-        frontend_dist=_next_existing([
-            _BACKEND / "frontend" / "dist",   # container layout
-            _BACKEND.parent / "frontend" / "dist",  # repo layout
-        ]) or _BACKEND / "frontend" / "dist",
+        frontend_dist=pathlib.Path(
+            os.environ.get(
+                "REBALANCE_FRONTEND_DIST",
+                str(
+                    _next_existing([
+                        _BACKEND / "frontend" / "dist",        # container layout
+                        _BACKEND.parent / "frontend" / "dist", # repo layout
+                    ])
+                    or _BACKEND / "frontend" / "dist"
+                ),
+            )
+        ),
         pool_min=int(os.environ.get("REBALANCE_POOL_MIN", "1")),
         pool_max=int(os.environ.get("REBALANCE_POOL_MAX", "4")),
         tracking_aum_bn=float(os.environ.get("REBALANCE_TRACKING_AUM_BN", "7000.0")),

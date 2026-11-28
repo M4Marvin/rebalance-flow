@@ -12,9 +12,10 @@ const Main = BrowserHost.mount(
   document.getElementById("app")!
 ).pipe(
   // Split provides: a single array provide with the DevTools layer infers an
-  // `any` channel; separate provides keep the types exact.
+  // `any` channel; separate provides keep the types exact. DevTools is a dev
+  // aid — it must never ship in a production bundle.
   Layer.provide([BrowserRouter.layer({ routes: AppRoute }), Backend.layerFetch]),
-  Layer.provide(DevTools.layer())
+  Layer.provide(import.meta.env.DEV ? DevTools.layer() : Layer.empty)
 )
 
 Layer.launch(Main).pipe(Effect.runFork)
