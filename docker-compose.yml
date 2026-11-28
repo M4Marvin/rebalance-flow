@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rebalance
+      POSTGRES_PASSWORD: rebalance
+      POSTGRES_DB: rebalance
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rebalance"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      REBALANCE_DSN: postgresql://rebalance:rebalance@db:5432/rebalance
+
+volumes:
+  pgdata:
