@@ -19,6 +19,34 @@ if grep -q '"127.0.0.1:8011:8200"' "$COMPOSE"; then
   echo "patched ports line to \${REBALANCE_PORT:-9014}"
 fi
 
+
+# Insert a healthcheck into the rebalance service if it lacks one.
+# swapdock's gate runs `docker inspect {{.State.Health.Status}}` - a container
+# without a healthcheck makes that template fail, which reads as
+# "not found, not running". Mirror the chats pattern.
+if ! grep -A6 "^  rebalance:" "$COMPOSE" | grep -q "healthcheck:"; then
+  python3 - "$COMPOSE" << 'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+hc = """    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8200/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 10s
+"""
+anchor = "    container_name: rebalance\n"
+i = s.find("  rebalance:\n")
+if i >= 0 and "healthcheck" not in s[i:i+900]:
+    j = s.index(anchor, i) + len(anchor)
+    s = s[:j] + hc + s[j:]
+    open(p, "w").write(s)
+    print("healthcheck inserted into rebalance service")
+else:
+    print("healthcheck already present")
+PYEOF
+fi
+
 if grep -q "^${MARKER}$" "$COMPOSE"; then
   echo "rebalance services already present in $COMPOSE - nothing to do"
   exit 0
