@@ -209,6 +209,22 @@ export const EstimatePageNoDeps = Html.component({
         const e = value.estimate
         const maxAdv = Math.max(...value.sensitivity.map((s) => s.days_of_adv))
         const override = search.override ?? null
+        const price = search.price ?? DEFAULTS.price!
+        const adv = search.adv ?? DEFAULTS.adv!
+        // One day of trading, in dollars — the unit the demand is measured in.
+        const dayDollars = price * adv
+        const fullDays = Math.floor(e.days_of_adv)
+        const partial = e.days_of_adv - fullDays
+        const MAX_CHUNKS = 30
+        const sliceSpan = e.implied_weight_pct < 1 ? 1 : Math.ceil(e.implied_weight_pct)
+        const chunks: Array<{ widthPct: number; partial: boolean }> = []
+        if (fullDays <= MAX_CHUNKS) {
+          for (let i = 0; i < fullDays; i++) chunks.push({ widthPct: 100, partial: false })
+          if (partial > 0.005) chunks.push({ widthPct: Math.max(6, partial * 100), partial: true })
+        } else {
+          chunks.push({ widthPct: 100, partial: false })
+          chunks.push({ widthPct: 60, partial: false })
+        }
         return h.div.class("results-inner").attr("aria-busy", String(waiting)).children(
           h.div.class("metric-row", waiting && "is-waiting").children(
             metric("Days of ADV", fmtNum2(e.days_of_adv), true),
@@ -216,6 +232,50 @@ export const EstimatePageNoDeps = Html.component({
             metric("Implied weight", `${fmtNum4(e.implied_weight_pct)}%`),
             metric("Of free float", `${fmtNum1(e.pct_of_free_float)}%`),
             metric("Shares to buy", fmtInt(e.passive_shares_to_buy))
+          ),
+          h.div.class("story").children(
+            h.p.class("story-line").children(
+              "If this stock joined the S&P 500 today, index funds would have to buy about "
+                + fmtUsd(e.passive_dollar_demand_usd)
+                + " of it — roughly "
+                + fmtNum2(e.days_of_adv)
+                + " days of normal trading — to match the index."
+            ),
+            h.div.class("story-block").children(
+              h.span.class("story-caption").children(
+                "Forced demand, in day-sized chunks — each block is one day of average trading volume ("
+                  + fmtUsd(dayDollars) + ")"
+              ),
+              fullDays > MAX_CHUNKS
+                ? h.p.class("story-scale-note").children(
+                    `Too large to draw: ${fmtNum2(e.days_of_adv)} days of ADV shown at 1/10 scale.`
+                  )
+                : h.div.class("day-chunks").attr("role", "img").attr(
+                    "aria-label",
+                    `${fmtNum2(e.days_of_adv)} days of average trading volume`
+                  ).children(
+                    chunks.map((c, i) =>
+                      h.span
+                        .key(String(i))
+                        .class("chunk", c.partial && "chunk-partial")
+                        .attr("style", `width:${Math.max(4, Math.round((22 * c.widthPct) / 100))}px`)
+                    )
+                  )
+            ),
+            h.div.class("story-block").children(
+              h.span.class("story-caption").children(
+                `This stock's share of the whole index: ${fmtNum4(e.implied_weight_pct)}%`
+                  + ` — the bar spans ${fmtNum1(sliceSpan)}%`
+              ),
+              h.div.class("index-slice").attr("role", "img").attr(
+                "aria-label",
+                `${fmtNum4(e.implied_weight_pct)} percent of the index`
+              ).children(
+                h.span
+                  .class("index-slice-mark")
+                  .attr("style", `width:${Math.min(100, (e.implied_weight_pct / sliceSpan) * 100)}%`)
+              )
+            )
           ),
           h.span.class("ladder-title").children("Days of ADV by free float"),
           h.div.class("ladder").children(

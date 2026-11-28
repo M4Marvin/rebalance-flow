@@ -6,6 +6,10 @@ import { defineConfig } from "vite"
 export default defineConfig({
   plugins: [tailwindcss()],
   server: {
+    // Bind IPv4 loopback so `tailscale serve` can proxy it; the tailnet
+    // hostname must be allow-listed for the dev server to answer it.
+    host: "127.0.0.1",
+    allowedHosts: ["hetzner-vps.taile20745.ts.net"],
     proxy: {
       "/api": {
         target: "http://127.0.0.1:8720",

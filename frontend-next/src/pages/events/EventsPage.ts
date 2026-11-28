@@ -231,6 +231,22 @@ export const EventsPageNoDeps = Html.component({
                 )
               ),
               chartView(h, selected, model.metric, model.hovered),
+              h.div.class("chart-legend").children(
+                h.span.children(
+                  h.span.class("legend-swatch").attr("aria-hidden", "true"),
+                  h.span.children(
+                    model.metric === "cum" ? "Cumulative return since −10 days" : "Volume vs. 30-day average"
+                  )
+                ),
+                h.span.children(
+                  h.span.class("legend-swatch legend-dashed").attr("aria-hidden", "true"),
+                  h.span.children("Effective date")
+                ),
+                h.span.children(
+                  h.span.class("legend-swatch legend-dot").attr("aria-hidden", "true"),
+                  h.span.children("Hovered day")
+                )
+              ),
               h.p.class("assumes").children(
                 "Trading-day offsets −10…+10 around the effective date; weekends and holidays do not distort the axis."
                   + (selected.est_passive_days_adv === null

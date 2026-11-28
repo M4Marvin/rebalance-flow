@@ -187,10 +187,17 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
   Query.Service; Command.Service { args, success: Msg, mode: "queue",
   invalidates: () => [tag] }, run via $.evolve(...).run(Cmd.make()); kit Toast
   needs a ToastProvider wrapping the app body (deferred to polish).
+- Story visuals added (user: "normal people must understand"): plain-English
+  summary line; day-chunks bar (each block = one day of ADV dollars, partial
+  block for the fraction, fixed 22px widths so chunks stay discrete); index
+  slice bar with STATED axis ("bar spans 1%") — never inflate silently; drift
+  chart legend. DevTools layer now dev-only; REBALANCE_FRONTEND_DIST env;
+  tailscale URL https://hetzner-vps.taile20745.ts.net:8456/ serves the prod
+  build via flow.main:app on :8721 (dev vite on :5173 for iteration).
 
 ## Next step
-Phase 5 polish: toasts (needs ToastProvider restructure at App root), ingest-run
-time format shortening, a11y audit vs the guideline list, worst-case data checks.
+Phase 5 polish (a11y audit, worst-case data, toasts) or cutover (delete old
+frontend). Story visuals added: day-chunks, index slice, chart legend.
 
 ## Commits
 - 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests
