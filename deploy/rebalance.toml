@@ -1,22 +1,18 @@
-# swapdock registry entry for rebalance-flow.
-# Needs root to install:  sudo cp deploy/rebalance.toml /srv/swapdock/apps/rebalance.toml
-# Then:                   sudo swapdock up rebalance   (or swapdock deploy deploy/rebalance.toml)
-# plus the cloudflared ingress route for rebalance.m4marvin.com -> this front port.
 name = "rebalance"
 kind = "container"
 strategy = "replace"
 hostnames = ["rebalance.m4marvin.com"]
 listen = ["127.0.0.1"]
-front_port = 8007
-slot = 2
+front_port = 8011
+slot = 4
 writes_state = true
 image_repo = "apps-rebalance"
 registry = "local"
 build_host = "local"
-health_url = "http://127.0.0.1:8007/api/health"
+health_url = "http://127.0.0.1:8200/api/health"
 compose_dir = "/home/marv/apps"
 compose_svc = "rebalance"
 env_name = "REBALANCE_PORT"
 git_remote = "M4Marvin/rebalance-flow"
 branch = "main"
-repo = "/home/marv/apps/rebalance-flow"
+repo = "/home/marv/apps/rebalance-code"

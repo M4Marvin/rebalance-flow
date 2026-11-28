@@ -16,6 +16,5 @@ COPY --from=backend-deps /usr/local/lib/python3.12/site-packages /usr/local/lib/
 COPY --from=backend-deps /usr/local/bin /usr/local/bin
 COPY backend/ .
 COPY --from=frontend-build /fe/dist /app/frontend/dist
-ENV REBALANCE_DSN=postgresql://rebalance:rebalance@db:5432/rebalance
 EXPOSE 8200
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8200"]

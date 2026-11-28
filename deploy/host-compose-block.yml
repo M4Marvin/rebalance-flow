@@ -1,0 +1,27 @@
+# Paste these TWO services into /home/marv/apps/docker-compose.yml,
+# alongside the other services (same indentation as `charts:` etc.).
+# install.sh does this idempotently with a backup; this file is the reference block.
+
+  rebalance-db:
+    image: postgres:16-alpine
+    container_name: rebalance-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rebalance
+      POSTGRES_PASSWORD: rebalance
+      POSTGRES_DB: rebalance
+    volumes:
+      - /home/marv/data/rebalance/pgdata:/var/lib/postgresql/data:rw
+    logging: *default-logging
+
+  rebalance:
+    build: /home/marv/apps/rebalance-code
+    container_name: rebalance
+    restart: unless-stopped
+    depends_on:
+      - rebalance-db
+    ports:
+      - "127.0.0.1:8011:8200"
+    environment:
+      REBALANCE_DSN: postgresql://rebalance:rebalance@rebalance-db:5432/rebalance
+    logging: *default-logging

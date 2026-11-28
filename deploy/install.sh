@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Idempotently insert the rebalance + rebalance-db services into the host compose
+# file, with a timestamped backup. Run with sudo (the compose file is root-owned).
+set -euo pipefail
+COMPOSE="${1:-/home/marv/apps/docker-compose.yml}"
+BLOCK="$(dirname "$0")/host-compose-block.yml"
+MARKER="  rebalance-db:"
+
+if [[ ! -f "$COMPOSE" ]]; then
+  echo "compose file not found: $COMPOSE" >&2
+  exit 1
+fi
+
+if grep -q "^${MARKER}$" "$COMPOSE"; then
+  echo "rebalance services already present in $COMPOSE - nothing to do"
+  exit 0
+fi
+
+backup="${COMPOSE}.bak-rebalance-$(date +%Y%m%dT%H%M%SZ)"
+cp "$COMPOSE" "$backup"
+
+# Insert after the last top-level service block: append at end of the services:
+# section is fragile; instead append both services at the END of the file,
+# which is valid as long as nothing follows the services map. The host file
+# ends inside `services:` (no top-level volumes), verified 2026-11-28.
+{
+  cat "$COMPOSE"
+  echo ""
+  cat "$BLOCK"
+} > "${backup}.tmp"
+mv "${backup}.tmp" "$COMPOSE"
+
+if command -v docker >/dev/null; then
+  docker compose -f "$COMPOSE" config --quiet && echo "compose syntax OK (backup: $backup)"
+else
+  echo "inserted (backup: $backup)"
+fi
