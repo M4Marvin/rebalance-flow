@@ -81,4 +81,8 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
 ## Next step
 Cutover: container entrypoint flow.main:app (deploy/), regenerate/adjust FE types
 (qc_notes structured, announce_date nullable, split run counters), then delete old
-backend/app + old tests. Commit pending (uncommitted work on disk).
+backend/app + old tests.
+
+## Commits
+- 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests
+- e027dfc flow: greenfield backend alongside app/ - layered, honest, parity-proven
