@@ -30,7 +30,11 @@ def _bootstrap() -> None:
 
 
 
-FRONTEND_DIST = pathlib.Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+_CANDIDATES = [
+    pathlib.Path(__file__).resolve().parent.parent / "frontend" / "dist",   # container: /app/app/main.py -> /app/frontend/dist
+    pathlib.Path(__file__).resolve().parent.parent.parent / "frontend" / "dist",  # repo: backend/app/main.py -> repo/frontend/dist
+]
+FRONTEND_DIST = next((p for p in _CANDIDATES if p.is_dir()), _CANDIDATES[0])
 
 
 class FlowInput(BaseModel):
