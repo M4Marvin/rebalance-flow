@@ -409,4 +409,210 @@
     @apply text-muted-foreground;
     overflow-wrap: anywhere;
   }
+
+  /* ---- Data table (Candidates) ---- */
+  .table-pane {
+    @apply overflow-x-auto p-2;
+  }
+
+  .data-table {
+    @apply w-full border-collapse text-control;
+  }
+
+  .data-table th {
+    @apply border-b border-border px-3 py-2 text-left align-bottom text-code font-medium text-muted-foreground;
+  }
+
+  .data-table td {
+    @apply border-b border-border/50 px-3 py-2;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .data-table tbody tr {
+    transition: background-color 120ms ease;
+  }
+
+  .data-table tbody tr:hover {
+    background-color: oklch(100% 0 0 / 5%);
+  }
+
+  .th-sort {
+    @apply flex cursor-pointer items-center gap-1 text-code font-medium text-muted-foreground;
+  }
+
+  .th-sort:hover {
+    @apply text-foreground;
+  }
+
+  .th-arrow {
+    @apply text-faint;
+  }
+
+  .th-arrow.is-active {
+    @apply text-accent;
+  }
+
+  .data-table .numeric {
+    @apply text-right font-mono;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ticker {
+    @apply font-mono font-medium;
+  }
+
+  .ticker-lg {
+    @apply text-[18px];
+  }
+
+  /* ---- Events ---- */
+  .events-grid {
+    @apply grid items-start gap-4;
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  @media (width <= 960px) {
+    .events-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .event-list {
+    @apply flex max-h-[70vh] flex-col gap-0.5 overflow-y-auto p-2;
+  }
+
+  .event-row {
+    @apply flex cursor-pointer flex-col gap-0.5 rounded-md px-2.5 py-2 text-left;
+    transition: background-color 120ms ease;
+  }
+
+  .event-row:hover {
+    background-color: oklch(100% 0 0 / 5%);
+  }
+
+  .event-head {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .event-company {
+    @apply min-w-0 truncate text-code text-muted-foreground;
+  }
+
+  .event-date {
+    @apply font-mono text-code text-faint;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    @apply shrink-0 rounded-full px-2 py-0.5 text-code font-medium text-muted-foreground;
+    background-color: oklch(100% 0 0 / 6%);
+    box-shadow: 0 0 0 1px oklch(100% 0 0 / 8%);
+  }
+
+  .event-detail {
+    @apply flex flex-col gap-3 p-4;
+  }
+
+  .event-head-row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .event-company-full {
+    @apply min-w-0 truncate;
+  }
+
+  .event-facts {
+    @apply flex flex-wrap gap-x-8 gap-y-1 border-b border-border/50 pb-3;
+  }
+
+  .event-facts dt {
+    @apply text-code text-muted-foreground;
+  }
+
+  .event-facts dd {
+    @apply font-mono text-control;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-head {
+    @apply flex items-center justify-between;
+  }
+
+  /* Segmented control — the one chosen state, no color change */
+  .segmented {
+    @apply inline-flex rounded-md p-0.5;
+    background-color: oklch(100% 0 0 / 5%);
+    box-shadow: 0 0 0 1px oklch(100% 0 0 / 6%);
+  }
+
+  .segment {
+    @apply cursor-pointer rounded-[9px] px-2.5 py-1 text-code text-muted-foreground;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .segment:hover {
+    @apply text-foreground;
+  }
+
+  .segment-active {
+    @apply text-foreground;
+    background-color: oklch(100% 0 0 / 7%);
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 11%),
+      0 0 0 1px oklch(100% 0 0 / 6%);
+  }
+
+  /* Drift chart — SVG, grey line, accent only for the hovered point */
+  .drift-chart {
+    @apply w-full;
+    height: auto;
+    display: block;
+    touch-action: pan-y;
+  }
+
+  .chart-line {
+    fill: none;
+    stroke: var(--color-chart-3);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .chart-line-alt {
+    stroke: var(--color-chart-4);
+  }
+
+  .chart-zero {
+    stroke: var(--color-border);
+    stroke-dasharray: 3 3;
+  }
+
+  .chart-day0 {
+    stroke: var(--color-border);
+    stroke-dasharray: 2 4;
+  }
+
+  .chart-tick {
+    fill: var(--color-faint);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-readout {
+    fill: var(--color-foreground);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-dot {
+    fill: var(--color-accent);
+  }
+
+  .chart-hit {
+    fill: transparent;
+  }
 }

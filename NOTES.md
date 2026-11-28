@@ -163,9 +163,21 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
   .key() takes strings, main.ts DevTools layer cast `as Layer.Layer<never>`,
   Tailwind: after `--color-*: initial` reset, `bg-white/5` is unknown — use
   explicit oklch values.
+- Phase 3 DONE + verified live: Candidates table (sortable headers with
+  aria-sort, mono tabular numerics, honest assumption note) and Events
+  (master-detail, ADD badges, facts row with — for announce/est-flow,
+  SVG drift chart: grey line, dashed zero + effective markers, hover readout
+  via hit rects + mouseenter (SVG events whitelist has no pointerenter),
+  cum/vol segmented toggle). Values match docs/API.md (ARM 0.1787% /
+  $12,508,742,180 / 12.95). Console clean.
+- effect v4 API learnings (phase 3): SVG attr values must be strings;
+  .attr() takes strings only (aria-pressed needs String()); chartView helper
+  typed `Html.H<Msg>` from @effect/ui/html; Layer.provide with a 3-element
+  array including DevTools.layer() infers an `any` channel — split into two
+  .pipe(Layer.provide([...]), Layer.provide(devtools)) calls.
 
 ## Next step
-Phase 3: Candidates + Events pages (tables, badges, SVG drift chart).
+Phase 4: System page (health, ingest Command + toasts, QC notes, runs, benchmarks).
 
 ## Commits
 - 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests

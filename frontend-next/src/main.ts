@@ -11,11 +11,10 @@ const Main = BrowserHost.mount(
   Router.props(AppRoute),
   document.getElementById("app")!
 ).pipe(
-  Layer.provide([
-    BrowserRouter.layer({ routes: AppRoute }),
-    Backend.layerFetch,
-    DevTools.layer() as Layer.Layer<never>
-  ])
+  // Split provides: a single array provide with the DevTools layer infers an
+  // `any` channel; separate provides keep the types exact.
+  Layer.provide([BrowserRouter.layer({ routes: AppRoute }), Backend.layerFetch]),
+  Layer.provide(DevTools.layer())
 )
 
 Layer.launch(Main).pipe(Effect.runFork)
