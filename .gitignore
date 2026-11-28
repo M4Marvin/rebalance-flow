@@ -3,6 +3,5 @@ frontend/dist/
 backend/.venv/
 __pycache__/
 *.pyc
-backend/data/seed_public.json
 backend/data/*.json.bak
 nohup.out

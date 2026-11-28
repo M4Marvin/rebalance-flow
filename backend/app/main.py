@@ -12,6 +12,19 @@ from pydantic import BaseModel, Field
 from . import benchmarks, db, math_engine
 from .ingest import run as ingest_run
 
+@app.on_event("startup")
+def _bootstrap() -> None:
+    """Fresh container: schema + seed data on first boot (idempotent)."""
+    try:
+        db.init_schema()
+        with db.conn() as c:
+            n = c.execute("SELECT COUNT(*) FROM instruments").fetchone()[0]
+        if n == 0:
+            ingest_run()
+    except Exception:  # noqa: BLE001 - a cold DB must not stop the app from serving
+        pass
+
+
 app = FastAPI(title="rebalance-flow", version="1.0.0",
               description="Open-data index rebalance flow estimator (public data only)")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])

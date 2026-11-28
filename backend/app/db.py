@@ -9,7 +9,7 @@ from psycopg_pool import ConnectionPool
 
 DSN = os.environ.get(
     "REBALANCE_DSN",
-    "postgresql://rebalance:rebalance@127.0.0.1:5433/rebalance",
+    "postgresql://rebalance:rebalance@127.0.0.1:5433/rebalance?connect_timeout=5",
 )
 
 SCHEMA = """
