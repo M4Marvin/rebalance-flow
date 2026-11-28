@@ -1,0 +1,230 @@
+/*
+ * rebalance-flow design tokens — dark glass, designed explicitly (docs/DESIGN.md §3).
+ * Material derived from solid-glass; restraint rules from impeccable "Operate".
+ * One accent, hue reserved for status; charts in greys.
+ */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+
+  /* surfaces — thickness = opacity, never glow */
+  --color-background: oklch(16% 0 0);
+  --color-chrome: oklch(13.5% 0 0);
+  --color-panel: oklch(100% 0 0 / 4.5%);
+  --color-card: oklch(31% 0 0 / 46%);
+  --color-popover: oklch(22% 0 0 / 96%);
+
+  /* text — tinted from the surface hue, not pure gray */
+  --color-foreground: oklch(98.5% 0 0);
+  --color-muted-foreground: oklch(66% 0 0);
+  --color-faint: oklch(52% 0 0);
+
+  /* lines */
+  --color-border: oklch(100% 0 0 / 11%);
+
+  /* accent + semantics — accent for primary action/selection/state ONLY */
+  --color-accent: oklch(78% 0.13 166);
+  --color-positive: oklch(74% 0.16 152);
+  --color-negative: oklch(70% 0.19 22);
+  --color-warning: oklch(77% 0.15 62);
+
+  /* charts drawn in greys; hue marks only the focused line */
+  --color-chart-1: oklch(94% 0 0);
+  --color-chart-2: oklch(83% 0 0);
+  --color-chart-3: oklch(69% 0 0);
+  --color-chart-4: oklch(56% 0 0);
+  --color-chart-5: oklch(44% 0 0);
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-control: 14px;
+  --text-control--line-height: 1.4;
+  --text-code: 12.5px;
+  --text-code--line-height: 1.7;
+
+  --spacing: 4px;
+  --radius-sm: 6px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-cubic: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Theme the browser defaults — the parts no design system ships with. */
+  ::selection {
+    background-color: color-mix(in oklch, var(--color-accent) 28%, transparent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 3px;
+  }
+
+  :focus-visible {
+    outline: 1px solid oklch(100% 0 0 / 40%);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The pane. Finish lives at the edge: rim on top, inner thickness, hairline
+   * round the outside, contact + resting shade below. Never a gradient across
+   * the face. (solid-glass recipe, dark theme values.)
+   */
+  .pane {
+    background-color: var(--color-card);
+    -webkit-backdrop-filter: blur(26px);
+    backdrop-filter: blur(26px);
+    border-width: 0;
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 16%),
+      inset 0 0 0 1px oklch(100% 0 0 / 4%),
+      0 0 0 1px oklch(100% 0 0 / 6%),
+      0 1px 2px oklch(0% 0 0 / 10%),
+      0 12px 32px -14px oklch(0% 0 0 / 60%);
+  }
+
+  /* The one hover/chosen state: a small pane of clear glass. Same for hover,
+   * selected and held-open (solid-glass "one state"). */
+  .glass-chosen {
+    background-color: oklch(100% 0 0 / 7%);
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 11%),
+      0 0 0 1px oklch(100% 0 0 / 6%);
+  }
+
+  /* Buttons: press feedback only (motion doctrine — press scale, no lift). */
+  .btn {
+    @apply inline-flex min-w-9 cursor-pointer items-center justify-center gap-1.5
+      rounded-md px-3 py-1.5 text-control font-medium;
+    background-color: var(--color-panel);
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 10%),
+      0 0 0 1px oklch(100% 0 0 / 6%),
+      0 1px 2px oklch(0% 0 0 / 10%);
+    transition: transform 160ms var(--ease-out-expo), background-color 120ms ease;
+  }
+
+  .btn:hover {
+    background-color: oklch(100% 0 0 / 8%);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-primary {
+    background-color: color-mix(in oklch, var(--color-accent) 86%, transparent);
+    color: oklch(22% 0 0);
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 25%),
+      inset 0 -1px 0 oklch(0% 0 0 / 15%),
+      0 1px 2px oklch(0% 0 0 / 20%),
+      0 8px 18px -9px oklch(0% 0 0 / 50%);
+  }
+
+  .btn-primary:hover {
+    background-color: color-mix(in oklch, var(--color-accent) 76%, transparent);
+  }
+
+  /* App shell */
+  .app-shell {
+    @apply flex h-dvh overflow-hidden;
+  }
+
+  .rail {
+    @apply flex w-60 shrink-0 flex-col bg-chrome;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .rail-brand {
+    @apply flex items-center gap-3 px-4 py-4 text-control font-medium;
+  }
+
+  .rail-brand-mark {
+    @apply grid size-8 place-items-center rounded-md bg-accent text-[13px] font-semibold text-[oklch(22%_0_0)];
+    font-family: var(--font-mono);
+  }
+
+  .rail-links {
+    @apply flex flex-col gap-0.5 px-2;
+  }
+
+  .rail-link {
+    @apply rounded-md px-3 py-2 text-control text-muted-foreground;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .rail-link:hover {
+    @apply text-foreground;
+    background-color: oklch(100% 0 0 / 5%);
+  }
+
+  .rail-link-active {
+    @apply text-foreground;
+    background-color: oklch(100% 0 0 / 7%);
+    box-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 11%),
+      0 0 0 1px oklch(100% 0 0 / 6%);
+  }
+
+  .rail-foot {
+    @apply mt-auto flex items-center gap-2 px-4 py-4 text-code text-muted-foreground;
+  }
+
+  .health-dot {
+    @apply size-2 rounded-full;
+  }
+
+  .content {
+    @apply h-full min-w-0 flex-1 overflow-y-auto;
+  }
+
+  .page {
+    @apply mx-auto flex max-w-288 flex-col gap-6 p-6;
+  }
+
+  .muted {
+    @apply text-muted-foreground;
+  }
+}

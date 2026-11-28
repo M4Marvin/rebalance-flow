@@ -78,10 +78,84 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
 - Full suite: `cd backend && .venv/bin/python -m pytest tests/ -q` -> 49 passed.
 - Remaining pytest shutdown noise = old app's pool (dies with cutover).
 
+# Frontend rebuild — research (Nov 28 2026)
+
+## Stack decision (user-confirmed)
+- Framework: **Effect UI** (https://ui.effect.website) — Effect-TS's new Elm-architecture
+  frontend framework, public preview Nov 26 2026. NOT React. `@effect/ui` +
+  `@effect/ui-kit` (51 headless modules, covers all of Base UI + Calendar/DatePicker/
+  VirtualList...). Zero third-party runtime deps. Snapshot installs via pkg.pr.new.
+  Components = Model/Messages/update/view, typed with Schema. Built-in: Query cache
+  (staleTime/debounce/polling/invalidation), Providers (shared state), typed routing,
+  DevTools (timeline, time travel, MCP), play/story/scene tests, SSR via
+  `HtmlServerVite.plugin`. Host-based rendering: `Html.component` from `@effect/ui/html`.
+- Styling: **Tailwind CSS v4** (user choice).
+- Motion: user picked Framer Motion — but it's React-only. Effect UI is not React,
+  so motion will be **CSS transitions/animations** (aligns with the motion doctrine
+  below anyway: sub-300ms, transform/opacity only, ease-out).
+- Backend contract: docs/API.md is the source of truth. 7 endpoints.
+
+## Research findings (5 sources)
+1. **Vercel web-design-guidelines** (agent-skills repo, MIT): 100+ rules — a11y
+   (labels, aria, focus-visible), forms, animation (reduced-motion, transform/opacity
+   only, never transition:all), typography (…, curly quotes, tabular-nums, nbsp),
+   content overflow (truncate/min-w-0), images, perf, URL-reflects-state, dark mode
+   (color-scheme: dark, theme-color), Intl.NumberFormat/DateTimeFormat, anti-pattern list.
+2. **solid-glass** (MIT, React19+TW4+shadcn skin): the material spec we can port to TW4:
+   - Finish is at the EDGE: rim (top line of light) + inner hairline + edge hairline +
+     shade below; never gradient across the face.
+   - Thickness = opacity: panel(4.5%) < card(46%) < popover(96%) dark; blur 26px dark
+     (neutral, no saturate), 14px controls.
+   - Dark tokens: background oklch(0.16 0 0), foreground 0.985, border white/11%,
+     rim white/16%, inner white/4%, edge white/6%, shade black/60%.
+   - radius 14px panes / 11.2px controls; charts in greys; hue reserved for status
+     (running=grey shimmer, done=blue, warn=amber); "motion means running".
+   - Pane box-shadow recipe (verbatim in report): inset 0 1px 0 rim, inset 0 0 0 1px
+     inner, 0 0 0 1px edge, 0 1px 2px contact, 0 12px 32px -14px shade.
+3. **aiforui skills (emilkowalski/skills, MIT)** — motion doctrine for dashboards:
+   - Frequency gate: 100+/day surfaces = NO animation; dashboards = "crisp and fast".
+   - Purpose gate: can't name it, don't build it. Charts: never redraw-on-mount.
+   - Numbers: tabular-nums; tick old→new only on real change; Intl.NumberFormat.
+   - Easing tokens: ease-out cubic-bezier(0.23,1,0.32,1) entrances; ease-in-out
+     (0.77,0,0.175,1) on-screen; never ease-in; durations 100–250ms, <300ms always.
+   - Press: scale(0.97) :active. Tooltips: first delayed, subsequent instant.
+   - Data: never truncate numbers/dates; min-w-0; flex-shrink-0; worst-case fixtures.
+4. **impeccable.style (Apache 2.0)** — dashboard = **Operate** mode:
+   - Scanability + standard controls over expression; density is a granted permission.
+   - One family (or sans+mono for data), fixed rem scale, ratio 1.125–1.2.
+   - Dark mode designed explicitly, not inverted: elevation = lighter surfaces, never
+     glows. NO glowing accents (named slop pattern), no purple-gradient AI palette.
+   - Accent only for primary action/selection/state. Second neutral layer for chrome.
+   - Spacing: 4px base, tight groups + generous separation, more space above headings.
+   - Squint test: 1 primary, 2–3 secondary, rest muted. No nested cards.
+   - Theme browser defaults (selection, scrollbar, focus rings, tabular numerals).
+   - Craft floor: body 16px, headings max 6rem, tracking ≥ -0.04em, text-wrap balance.
+5. **reactbits.dev (MIT+CommonsClause, REACT-only)**: concepts we port manually:
+   Spotlight Card (cursor-following light), Counter (odometer digits), Particles/
+   DotGrid/RippleGrid backgrounds (raw WebGL2, zero deps — could port the canvas code
+   as plain TS), Glass Surface. None usable as React components under Effect UI.
+
+## Phase log (frontend v2 build)
+- Design: docs/DESIGN.md (user-confirmed: left rail, Geist+Geist Mono, Tailwind v4,
+  Effect UI). React Bits/framer-motion/recharts unusable (React-only) — techniques
+  ported (spotlight card CSS, SVG charts, CSS motion).
+- Phase 1 DONE + verified in browser (browse relay tab 2043848357, vite :5173,
+  flow backend uvicorn :8720, dev proxy configured):
+  frontend-next/ scaffold — pinned @effect/* @ce02e79, effect 4.1.7, TS strict+
+  exactOptionalPropertyTypes; routes (/,/candidates,/events,/system + catch-all);
+  App rail shell (brand, nav w/ aria-current, health dot reading HealthQ);
+  domain/Types.ts (full API contract schemas); api/Backend.ts (fetch+decode service);
+  placeholder pages. Browser: routes switch, URL syncs, health query live, no errors.
+- effect v4 API learnings: Schema.Literals([...]), Schema.Union([...]),
+  Schema.NullOr(x), Schema.Schema<A> single-param, Schema.Codec<A, unknown, never,
+  never> for no-service decode, Schema.decodeUnknownSync, queries need `args`
+  (use () => ({}) for argless), imports map needs "#pages/*".
+- Node 22.20 installed at ~/.local/opt/node-v22.20.0-linux-x64 (not on PATH;
+  export PATH=...:$PATH per shell).
+- Gate: tsc --noEmit exit 0; vite build exit 0; backend pytest 49 passed.
+
 ## Next step
-Cutover: container entrypoint flow.main:app (deploy/), regenerate/adjust FE types
-(qc_notes structured, announce_date nullable, split run counters), then delete old
-backend/app + old tests.
+Phase 2: Estimate page (form + results + sensitivity ladder + URL state).
 
 ## Commits
 - 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests
