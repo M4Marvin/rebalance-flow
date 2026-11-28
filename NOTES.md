@@ -175,9 +175,22 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
   typed `Html.H<Msg>` from @effect/ui/html; Layer.provide with a 3-element
   array including DevTools.layer() infers an `any` channel — split into two
   .pipe(Layer.provide([...]), Layer.provide(devtools)) calls.
+- Phase 4 DONE + verified live: System page — health card (dot+status+db+count),
+  Run ingest via Command.Service with invalidates [RunsTag, HealthTag] (button
+  disabled + "Running ingest…" shimmer while queued; result card with split
+  counters; runs table refetched via invalidation — verified newest row changed),
+  QC counts, 15-run table, benchmarks table with real EXPLAIN data.
+- DATA BUG #2 caught by the typed frontend: legacy v1 pipeline_runs rows with
+  prose-string qc_notes violate the v2 contract → flow/schema.sql now deletes
+  v1-era run rows on every bootstrap (verified: all remaining runs structured).
+- effect v4 API learnings (phase 4): Query.Tag("name") + tags: [tag] on
+  Query.Service; Command.Service { args, success: Msg, mode: "queue",
+  invalidates: () => [tag] }, run via $.evolve(...).run(Cmd.make()); kit Toast
+  needs a ToastProvider wrapping the app body (deferred to polish).
 
 ## Next step
-Phase 4: System page (health, ingest Command + toasts, QC notes, runs, benchmarks).
+Phase 5 polish: toasts (needs ToastProvider restructure at App root), ingest-run
+time format shortening, a11y audit vs the guideline list, worst-case data checks.
 
 ## Commits
 - 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests

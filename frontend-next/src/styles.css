@@ -410,6 +410,60 @@
     overflow-wrap: anywhere;
   }
 
+  /* ---- System page ---- */
+  .system-grid {
+    @apply grid items-start gap-4;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  @media (width <= 960px) {
+    .system-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .health-line {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .ingest-pane {
+    @apply gap-3;
+  }
+
+  .ingest-line {
+    @apply flex items-center gap-3;
+  }
+
+  .btn.is-running {
+    animation: shimmer 2.4s linear infinite;
+  }
+
+  .ingest-result {
+    @apply flex flex-col gap-2 border-t border-border/50 pt-3;
+  }
+
+  .counter-row {
+    @apply flex flex-wrap gap-x-6 gap-y-2;
+  }
+
+  .counter {
+    @apply flex flex-col gap-0.5;
+  }
+
+  .badge-warn {
+    color: var(--color-warning);
+    background-color: color-mix(in oklch, var(--color-warning) 14%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-warning) 30%, transparent);
+  }
+
+  .mono-truncate {
+    @apply block max-w-40 truncate font-mono text-code;
+  }
+
+  td .mono-truncate {
+    @apply max-w-56;
+  }
+
   /* ---- Data table (Candidates) ---- */
   .table-pane {
     @apply overflow-x-auto p-2;

@@ -59,3 +59,12 @@ ALTER TABLE pipeline_runs ADD COLUMN IF NOT EXISTS bars_upserted INTEGER NOT NUL
 ALTER TABLE pipeline_runs ADD COLUMN IF NOT EXISTS events_upserted INTEGER NOT NULL DEFAULT 0;
 -- honesty migration: unknown earnings must be representable
 ALTER TABLE instruments ALTER COLUMN ttm_net_income_positive DROP NOT NULL;
+
+-- Drop runs recorded by the v1 app: its qc_notes are prose strings, which
+-- violate the v2 contract (structured {ticker, code, detail} objects).
+DELETE FROM pipeline_runs
+WHERE jsonb_typeof(qc_notes) = 'array'
+  AND EXISTS (
+    SELECT 1 FROM jsonb_array_elements(qc_notes) AS el
+    WHERE jsonb_typeof(el.value) = 'string'
+  );
