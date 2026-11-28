@@ -76,11 +76,11 @@ export const SystemPageNoDeps = Html.component({
   head: () => [Head.title("System")],
   view: (h, model) => {
     const healthView = AsyncResult.matchWithError(h.queries.health, {
-      onInitial: () => h.p.class("muted text-control").children("Checking health…"),
+      onInitial: () => h.p.class("muted text-control").children("Checking"),
       onError: () =>
         h.div.class("health-line").children(
           h.span.class("health-dot bg-negative").attr("aria-hidden", "true"),
-          h.span.class("text-control").children("Backend unreachable")
+          h.span.class("text-control").children("Unreachable")
         ),
       onDefect: () => h.p.class("muted text-control").children("Unexpected failure…"),
       onSuccess: ({ value }) =>
@@ -89,7 +89,7 @@ export const SystemPageNoDeps = Html.component({
             .class("health-dot", value.status === "ok" ? "bg-accent" : "bg-warning")
             .attr("aria-hidden", "true"),
           h.span.class("text-control font-medium").children(
-            value.status === "ok" ? "Healthy" : "Degraded"
+            value.status === "ok" ? "OK" : "Degraded"
           ),
           h.span.class("muted text-control").children(
             `db ${value.db} · ${value.instruments === null ? "—" : fmtInt(value.instruments)} instruments`
@@ -106,14 +106,14 @@ export const SystemPageNoDeps = Html.component({
         .attr("type", "button")
         .disabled(model.ingesting)
         .on("click", SystemPageMessage.ClickedRunIngest())
-        .children(model.ingesting ? "Running ingest…" : "Run ingest")
+        .children(model.ingesting ? "Refreshing…" : "Run refresh")
     )
 
     return h.section.class("page").children(
       h.div.class("page-head").children(
-        h.h1.class("text-control font-medium").children("System"),
+        h.h1.class("text-control font-medium").children("System status"),
         h.p.class("muted text-control").children(
-          "Backend health, the ingest pipeline, and real query timings."
+          "Backend health, recent data refreshes, and real database query timings."
         )
       ),
       h.div.class("system-grid").children(
@@ -121,12 +121,12 @@ export const SystemPageNoDeps = Html.component({
         h.div.class("pane ingest-pane").children(
           ingestView,
           model.lastError !== null && h.div.class("error-pane").children(
-            h.p.class("error-title").children("Ingest failed"),
+            h.p.class("error-title").children("Could not run refresh"),
             h.p.class("text-code error-reason").children(model.lastError)
           ),
           model.lastRun !== null && h.div.class("ingest-result").children(
             h.p.class("text-control").children(
-              `Run ${model.lastRun.run_id.slice(0, 8)} finished — status ${model.lastRun.status}`
+              `Run ${model.lastRun.run_id.slice(0, 8)}: ${model.lastRun.status}`
             ),
             h.div.class("counter-row").children(
               [
@@ -146,7 +146,7 @@ export const SystemPageNoDeps = Html.component({
         )
       ),
       h.div.class("pane table-pane").children(
-        h.span.class("ladder-title").children("Ingest runs (latest 15)"),
+        h.span.class("ladder-title").children("Last 15 refreshes"),
         AsyncResult.matchWithError(h.queries.runs, {
           onInitial: () => h.p.class("muted text-control").children("Loading runs…"),
           onError: (error) =>
@@ -187,7 +187,7 @@ export const SystemPageNoDeps = Html.component({
         })
       ),
       h.div.class("pane table-pane").children(
-        h.span.class("ladder-title").children("Query benchmarks (EXPLAIN ANALYZE)"),
+        h.span.class("ladder-title").children("Database query timings"),
         AsyncResult.matchWithError(h.queries.benchmarks, {
           onInitial: () => h.p.class("muted text-control").children("Measuring…"),
           onError: (error) =>

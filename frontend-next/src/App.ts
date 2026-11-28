@@ -60,7 +60,7 @@ export const App = Html.component({
           [
             { label: "Estimate", url: estimateUrl, active: route._tag === "Estimate" },
             { label: "Candidates", url: candidatesUrl, active: route._tag === "Candidates" },
-            { label: "Events", url: eventsUrl, active: route._tag === "Events" },
+            { label: "Past events", url: eventsUrl, active: route._tag === "Events" },
             { label: "System", url: systemUrl, active: route._tag === "System" }
           ].map((item) =>
             h.a
@@ -73,11 +73,11 @@ export const App = Html.component({
         ),
         h.div.class("rail-foot").children(
           AsyncResult.match(h.queries.health, {
-            onInitial: () => h.span.children("checking backend"),
+            onInitial: () => h.span.children("Checking"),
             onFailure: () =>
               h.span.children(
                 h.span.class("health-dot bg-negative").attr("aria-hidden", "true"),
-                h.span.children("backend unreachable")
+                h.span.children("Unreachable")
               ),
             onSuccess: ({ value }) =>
               value.status === "ok"
@@ -87,7 +87,7 @@ export const App = Html.component({
                   )
                 : h.span.children(
                     h.span.class("health-dot bg-warning").attr("aria-hidden", "true"),
-                    h.span.children("degraded")
+                    h.span.children("Degraded")
                   )
           })
         )

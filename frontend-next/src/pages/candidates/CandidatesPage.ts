@@ -43,7 +43,7 @@ const COLUMNS: Array<{
   { key: "ticker", label: "Ticker" },
   { key: "weight", label: "Implied weight", format: (c) => `${fmtNum4(c.implied_weight_pct)}%` },
   { key: "demand", label: "Passive demand", format: (c) => fmtUsd(c.passive_dollar_demand_usd) },
-  { key: "days", label: "Days of ADV", format: (c) => fmtNum2(c.days_of_adv) }
+  { key: "days", label: "Days of volume", format: (c) => fmtNum2(c.days_of_adv) }
 ]
 
 export const CandidatesPageMessage = UiSchema.TaggedEnum({
@@ -76,16 +76,16 @@ export const CandidatesPageNoDeps = Html.component({
   view: (h, model) =>
     h.section.class("page").children(
       h.div.class("page-head").children(
-        h.h1.class("text-control font-medium").children("Candidates"),
+        h.h1.class("text-control font-medium").children("Candidates for the S&P 500"),
         h.p.class("muted text-control").children(
-          "Non-members clearing the $20.5B cap and $50M dollar-ADV band — free float is unknown from public sources, so screening assumes 50%."
+          "Stocks that are not in the index and clear the S&P's own bar: at least $20.5B in market cap and at least $50M in daily trading dollars. Real float (shares the public can trade) is not public, so this screen assumes 50%."
         )
       ),
       AsyncResult.matchWithError(h.queries.candidates, {
         onInitial: () => h.p.class("muted text-control").children("Loading candidates…"),
         onError: (error) =>
           h.div.class("error-pane").children(
-            h.p.class("error-title").children("Couldn't load candidates"),
+            h.p.class("error-title").children("Could not load candidates"),
             h.p.class("text-code error-reason").children(error.reason)
           ),
         onDefect: () => h.p.class("muted text-control").children("Unexpected failure…"),
@@ -94,7 +94,7 @@ export const CandidatesPageNoDeps = Html.component({
           return h.div.class("pane table-pane").children(
             value.candidates.length === 0
               ? h.p.class("muted text-control").children(
-                  "No non-members clear the band today."
+                  "Nothing qualifies right now."
                 )
               : h.table.class("data-table").children(
                   h.thead.children(

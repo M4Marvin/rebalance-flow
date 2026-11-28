@@ -197,7 +197,18 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
 
 ## Next step
 Phase 5 polish (a11y audit, worst-case data, toasts) or cutover (delete old
-frontend). Story visuals added: day-chunks, index slice, chart legend.
+frontend).
+
+## Inkling (writing tool)
+User: my copy reads AI-sloppy; all UI copy now written by Inkling 2 Mini on
+beast (26B NVFP4, OpenAI-compatible at http://100.105.177.97:8090/v1, no auth,
+tailnet-only, single slot — never parallel calls; sleeps after 30min idle).
+Workflow: curl /v1/chat/completions with the copy inventory + voice rules
+(plain English, short sentences, no em-dash punctuation, no jargon without
+gloss, no marketing), then curate and verify facts before applying (it
+mislabeled the drift chart line as "Price" — fixed to "Return since day −10").
+Voice now: "Forced buy estimate", "Run refresh", "Past additions", "Days of
+normal trading", float glossed as "shares the public can trade".
 
 ## Commits
 - 118b602 tests: split DB-free suites (math, derive) from DB-gated API tests

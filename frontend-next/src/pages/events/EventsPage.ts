@@ -146,9 +146,9 @@ export const EventsPageNoDeps = Html.component({
   view: (h, model) =>
     h.section.class("page").children(
       h.div.class("page-head").children(
-        h.h1.class("text-control font-medium").children("Events"),
+        h.h1.class("text-control font-medium").children("Past additions"),
         h.p.class("muted text-control").children(
-          "S&P 500 inclusion events from Wikipedia membership dates. Announce dates are not a public fact — they read as —, never invented."
+          "Real past additions to the S&P 500, with price and volume from 10 trading days before to 10 after the effective date. Announcement dates are not public, so they show as —."
         )
       ),
       AsyncResult.matchWithError(h.queries.events, {
@@ -203,12 +203,14 @@ export const EventsPageNoDeps = Html.component({
                 h.div.children(
                   h.dt.children("Announced"),
                   h.dd.attrs({
-                    title: "Announcement dates are not available from public sources — the field stays null rather than invented."
+                    title: "Announcement dates are not public, so this always shows as —."
                   }).children("—")
                 ),
                 h.div.children(
-                  h.dt.children("Estimated passive flow"),
-                  h.dd.children("—")
+                  h.dt.children("Passive flow"),
+                  h.dd.attrs({
+                    title: "Passive flow is money that index funds send to a stock. It is estimated, not published, so this always shows as —."
+                  }).children("—")
                 )
               ),
               h.div.class("chart-head").children(
@@ -235,7 +237,7 @@ export const EventsPageNoDeps = Html.component({
                 h.span.children(
                   h.span.class("legend-swatch").attr("aria-hidden", "true"),
                   h.span.children(
-                    model.metric === "cum" ? "Cumulative return since −10 days" : "Volume vs. 30-day average"
+                    model.metric === "cum" ? "Return since day −10" : "Volume vs. 30-day average"
                   )
                 ),
                 h.span.children(
@@ -248,10 +250,10 @@ export const EventsPageNoDeps = Html.component({
                 )
               ),
               h.p.class("assumes").children(
-                "Trading-day offsets −10…+10 around the effective date; weekends and holidays do not distort the axis."
+                "The axis runs from 10 trading days before to 10 trading days after the effective date. Weekends and holidays do not stretch the axis."
                   + (selected.est_passive_days_adv === null
-                    ? " Estimated passive flow is not published — it stays empty."
-                    : ` Estimated passive flow: ${fmtNum1(selected.est_passive_days_adv)} days of ADV.`)
+                    ? " Passive flow is estimated, not published, so it stays empty."
+                    : ` Estimated passive flow: ${fmtNum1(selected.est_passive_days_adv)} days of volume.`)
               )
             )
           )

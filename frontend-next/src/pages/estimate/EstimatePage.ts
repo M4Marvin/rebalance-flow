@@ -35,14 +35,14 @@ const DEFAULTS: Record<FieldKey, number | undefined> = {
 const FIELDS = [
   { key: "price" as const, label: "Price", unit: "USD" },
   { key: "cap" as const, label: "Total market cap", unit: "$B" },
-  { key: "float" as const, label: "Free float", unit: "%" },
-  { key: "adv" as const, label: "30-day ADV", unit: "shares" }
+  { key: "float" as const, label: "Public float", unit: "%" },
+  { key: "adv" as const, label: "30-day volume", unit: "shares" }
 ]
 
 const ASSUMPTION_FIELDS = [
-  { key: "aum" as const, label: "Tracking AUM", unit: "$B" },
-  { key: "indexmcap" as const, label: "Index float cap", unit: "$B" },
-  { key: "override" as const, label: "Override weight", unit: "%" }
+  { key: "aum" as const, label: "Tracking money", unit: "$B" },
+  { key: "indexmcap" as const, label: "Index size", unit: "$B" },
+  { key: "override" as const, label: "Weight override", unit: "%" }
 ]
 
 /**
@@ -198,10 +198,10 @@ export const EstimatePageNoDeps = Html.component({
       onInitial: () => h.p.class("muted text-control").children("Computing…"),
       onError: (error) =>
         h.div.class("error-pane").children(
-          h.p.class("error-title").children("Couldn't compute the estimate"),
+          h.p.class("error-title").children("The estimate failed"),
           h.p.class("text-code error-reason").children(error.reason),
           h.p.class("muted text-control").children(
-            "Every value must be positive, and free float at most 100%."
+            "Every value must be positive, and the float must be 100 or less."
           )
         ),
       onDefect: () => h.p.class("muted text-control").children("Unexpected failure…"),
@@ -227,28 +227,28 @@ export const EstimatePageNoDeps = Html.component({
         }
         return h.div.class("results-inner").attr("aria-busy", String(waiting)).children(
           h.div.class("metric-row", waiting && "is-waiting").children(
-            metric("Days of ADV", fmtNum2(e.days_of_adv), true),
-            metric("Passive demand", fmtUsd(e.passive_dollar_demand_usd)),
-            metric("Implied weight", `${fmtNum4(e.implied_weight_pct)}%`),
-            metric("Of free float", `${fmtNum1(e.pct_of_free_float)}%`),
+            metric("Days of normal trading", fmtNum2(e.days_of_adv), true),
+            metric("Forced buy", fmtUsd(e.passive_dollar_demand_usd)),
+            metric("Share of the index", `${fmtNum4(e.implied_weight_pct)}%`),
+            metric("Share of public float", `${fmtNum1(e.pct_of_free_float)}%`),
             metric("Shares to buy", fmtInt(e.passive_shares_to_buy))
           ),
           h.div.class("story").children(
             h.p.class("story-line").children(
-              "If this stock joined the S&P 500 today, index funds would have to buy about "
+              "When a stock joins the S&P 500, index funds must buy it to keep matching the index. "
+                + "This stock would need about "
                 + fmtUsd(e.passive_dollar_demand_usd)
-                + " of it — roughly "
+                + ", equal to "
                 + fmtNum2(e.days_of_adv)
-                + " days of normal trading — to match the index."
+                + " days of normal trading."
             ),
             h.div.class("story-block").children(
               h.span.class("story-caption").children(
-                "Forced demand, in day-sized chunks — each block is one day of average trading volume ("
-                  + fmtUsd(dayDollars) + ")"
+                "Each block is one day of normal trading, worth about " + fmtUsd(dayDollars) + "."
               ),
               fullDays > MAX_CHUNKS
                 ? h.p.class("story-scale-note").children(
-                    `Too large to draw: ${fmtNum2(e.days_of_adv)} days of ADV shown at 1/10 scale.`
+                    "The forced buy is bigger than 30 blocks, so each block is drawn at a reduced scale and covers more than one day."
                   )
                 : h.div.class("day-chunks").attr("role", "img").attr(
                     "aria-label",
@@ -264,8 +264,7 @@ export const EstimatePageNoDeps = Html.component({
             ),
             h.div.class("story-block").children(
               h.span.class("story-caption").children(
-                `This stock's share of the whole index: ${fmtNum4(e.implied_weight_pct)}%`
-                  + ` — the bar spans ${fmtNum1(sliceSpan)}%`
+                `The stock is ${fmtNum4(e.implied_weight_pct)}% of the index, shown as a bar spanning ${fmtNum1(sliceSpan)}%.`
               ),
               h.div.class("index-slice").attr("role", "img").attr(
                 "aria-label",
@@ -277,7 +276,7 @@ export const EstimatePageNoDeps = Html.component({
               )
             )
           ),
-          h.span.class("ladder-title").children("Days of ADV by free float"),
+          h.span.class("ladder-title").children("Days of volume at different float levels"),
           h.div.class("ladder").children(
             value.sensitivity.map((s) =>
               h.div.class("ladder-row").key(String(s.free_float_pct)).children(
@@ -293,10 +292,8 @@ export const EstimatePageNoDeps = Html.component({
             )
           ),
           h.p.class("assumes").children(
-            `Assumes tracking AUM $${fmtInt(search.aum ?? DEFAULTS.aum!)}B · `
-              + `index float cap $${fmtInt(search.indexmcap ?? DEFAULTS.indexmcap!)}B · `
-              + `free float ${fmtNum1(search.float ?? DEFAULTS.float!)}% from input`
-              + (override === null ? "" : ` · weight override ${fmtNum2(override)}%`)
+            `We assume $${fmtInt(search.aum ?? DEFAULTS.aum!)}B of tracking money, an index size of $${fmtInt(search.indexmcap ?? DEFAULTS.indexmcap!)}B, and a public float of ${fmtNum1(search.float ?? DEFAULTS.float!)}% from the input.`
+              + (override === null ? "" : ` A weight override of ${fmtNum2(override)}% is applied.`)
           )
         )
       }
@@ -304,9 +301,9 @@ export const EstimatePageNoDeps = Html.component({
 
     return h.section.class("page").children(
       h.div.class("page-head").children(
-        h.h1.class("text-control font-medium").children("Estimate"),
+        h.h1.class("text-control font-medium").children("Forced buy estimate"),
         h.p.class("muted text-control").children(
-          "Passive demand one full index inclusion creates for one stock"
+          "See how much money index funds would have to spend to buy a stock when it joins the S&P 500."
         )
       ),
       h.div.class("estimate-grid").children(
@@ -317,7 +314,7 @@ export const EstimatePageNoDeps = Html.component({
             h.div.class("assumptions-fields").children(ASSUMPTION_FIELDS.map(fieldView))
           ),
           h.p.class("form-hint").children(
-            "State lives in the URL — copy the address to share this estimate."
+            "The inputs live in the address bar, so you can copy the address and send it to someone."
           )
         ),
         h.div.class("pane results-pane").children(resultsView)
