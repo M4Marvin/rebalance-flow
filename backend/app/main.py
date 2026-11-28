@@ -12,6 +12,10 @@ from pydantic import BaseModel, Field
 from . import benchmarks, db, math_engine
 from .ingest import run as ingest_run
 
+app = FastAPI(title="rebalance-flow", version="1.0.0",
+              description="Open-data index rebalance flow estimator (public data only)")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
 @app.on_event("startup")
 def _bootstrap() -> None:
     """Fresh container: schema + seed data on first boot (idempotent)."""
@@ -25,9 +29,6 @@ def _bootstrap() -> None:
         pass
 
 
-app = FastAPI(title="rebalance-flow", version="1.0.0",
-              description="Open-data index rebalance flow estimator (public data only)")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 FRONTEND_DIST = pathlib.Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 
