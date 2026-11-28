@@ -195,9 +195,24 @@ with PLTR). flow now corrects this; events reconcile (clear + re-derive each run
   tailscale URL https://hetzner-vps.taile20745.ts.net:8456/ serves the prod
   build via flow.main:app on :8721 (dev vite on :5173 for iteration).
 
+## Cutover — DONE (Nov 28 2026)
+- Dockerfile: frontend-next build stage (npm ci resolves pkg.pr.new pinned deps),
+  CMD uvicorn flow.main:app, SPA dist copied to /app/frontend/dist (container
+  layout path flow.main resolves). Committed + pushed (b3e7403), pulled into
+  /home/marv/apps/rebalance-code, image rebuilt, container recreated.
+- Prod DB (rebalance-db container, DSN rebalance-db:5432): migrations ran;
+  v1 prose-note runs deleted by the schema cleanup (runs: 0); first refresh
+  executed → 8 instruments / 7675 bars / 6 events; events self-corrected
+  (DELL/ERIE 2024-12-23 → 2024-09-23; announce dates null).
+- Public: https://rebalance.m4marvin.com serving flow + new SPA, health OK,
+  container healthcheck healthy (swapdock gate passes).
+- Old backend/app still in repo pending deletion (after observation period).
+- Tailscale dev mirror https://hetzner-vps.taile20745.ts.net:8456/ still serves
+  a locally built dist via uvicorn :8721; dev vite :5173.
+
 ## Next step
-Phase 5 polish (a11y audit, worst-case data, toasts) or cutover (delete old
-frontend).
+Delete old backend/app + old React frontend/ + old tests after an observation
+period; keep NOTES.md updated.
 
 ## Inkling (writing tool)
 User: my copy reads AI-sloppy; all UI copy now written by Inkling 2 Mini on
